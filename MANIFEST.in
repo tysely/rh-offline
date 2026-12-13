@@ -1,0 +1,5 @@
+include README.md LICENSE pyproject.toml
+graft tests
+graft examples
+recursive-include rhoffline *.html *.ps1 *.tsv
+recursive-include rhoffline/physinspect *.py *.json *.tsv
