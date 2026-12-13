@@ -50,6 +50,12 @@ Designs whose source path is in a `2in1` folder are excluded from all work
 Requires Python ≥ 3.12.
 
 ```powershell
+pip install rh-offline
+```
+
+Or from a clone:
+
+```powershell
 python -m venv .venv
 .venv\Scripts\pip install .
 ```
