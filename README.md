@@ -1,5 +1,10 @@
 # RH Offline
 
+[![CI](https://github.com/tysely/rh-offline/actions/workflows/tests.yml/badge.svg)](https://github.com/tysely/rh-offline/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/rh-offline)](https://pypi.org/project/rh-offline/)
+[![Downloads](https://img.shields.io/pypi/dm/rh-offline)](https://pypi.org/project/rh-offline/)
+[![License: MIT](https://img.shields.io/github/license/tysely/rh-offline)](LICENSE)
+
 RH Offline reduces a finished rhinestone design onto a fixed board **without
 scaling the stones**: stone size stays fixed (SS10, 3.1 mm holes) and the
 structure is re-stoned at the target pitch. Usable boards are 375 × 275 mm
