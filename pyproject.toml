@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rh-offline"
+version = "0.1.0"
+description = "Reduce a finished rhinestone design onto a fixed board at fixed stone size (SS10), with physical inspection"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.12",
+    "shapely>=2.0",
+    "Pillow>=10.0",
+    "PySide6>=6.6",
+    "networkx>=3.0",
+    "scikit-image>=0.22",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8",
+]
+
+[project.scripts]
+rh-offline = "rhoffline.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["rhoffline*"]
+
+[tool.setuptools.package-data]
+# The bundled physinspect scripts are plain .py files run as subprocesses;
+# without __init__.py they are not packages, so ship them (and their data) explicitly.
+rhoffline = [
+    "physinspect/*.py",
+    "physinspect/*.tsv",
+    "physinspect/fingerprints/*.py",
+    "physinspect/fingerprints/*.json",
+    "png_review.html",
+    "card_corel.ps1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

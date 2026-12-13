@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catalogue stone review</title>
+<style>
+body { margin: 0; background: #181c20; color: #f4f6f8; font: 15px system-ui,sans-serif; }
+header { position: sticky; top: 0; background: #252d35; padding: .8rem 1.2rem; z-index: 1; }
+h1 { font-size: 1.15rem; margin: 0 0 .65rem; }
+.controls { display: flex; flex-wrap: wrap; gap: .65em; align-items: center; margin-top: .45em; }
+button, select, input { font: inherit; max-width: 100%; }
+input[type=number] { width: 4.6em; }
+button { cursor: pointer; }
+#status { min-height: 1.4em; margin: .45em 0 0; }
+main { overflow: auto; padding: .75rem; }
+svg { display: block; max-width: none; height: auto; cursor: crosshair; }
+svg .hit { fill: transparent; stroke: #55effc; stroke-width: .26px; pointer-events: none; }
+svg .edited { stroke: #9bfb83; }
+svg .selected { stroke: #fcff70; stroke-width: .5px; }
+svg .review { fill: none; stroke: #ff9d56; stroke-width: .45px; cursor: help; }
+svg .crop { fill: none; stroke: #74f3b8; stroke-width: .35px; pointer-events: none; }
+</style>
+<header>
+<h1 id="title">Catalogue stone review</h1>
+<div class="controls">
+  <label><input id="overlay" type="checkbox" checked> Stone centres</label>
+  <label><input id="flags" type="checkbox" checked> Review locations</label>
+  <label>Zoom <select id="zoom"><option>2</option><option selected>4</option><option>6</option><option>10</option></select>×</label>
+  <label>Click to <select id="mode"><option value="select">inspect centre</option><option value="move">move selected centre</option><option value="add">add supported centre</option><option value="unresolved">flag unresolved location</option></select></label>
+  <button id="remove" type="button">Remove selected</button>
+  <button id="undo" type="button">Undo last edit</button>
+  <button id="download" type="button">Save corrections</button>
+</div>
+<div class="controls">
+  Panel bounds in card pixels
+  <label>Left <input id="left" type="number" step="1"></label>
+  <label>Top <input id="top" type="number" step="1"></label>
+  <label>Right <input id="right" type="number" step="1"></label>
+  <label>Bottom <input id="bottom" type="number" step="1"></label>
+  <span>Rerun with the saved JSON to apply edits.</span>
+</div>
+<p id="status" role="status"></p>
+</header>
+<main><svg id="card" xmlns="http://www.w3.org/2000/svg" aria-label="Full catalogue card and stone overlays"></svg></main>
+<script id="data" type="application/json">__REVIEW_DATA__</script>
+<script>
+"use strict";
+const d = JSON.parse(document.querySelector("#data").textContent);
+const get = id => document.getElementById(id);
+const controls = ["left", "top", "right", "bottom"].map(get);
+const svg = get("card");
+const status = message => get("status").textContent = message;
+const edits = [...d.edits];
+let selected = null;
+const element = (tag, attrs) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+  return node;
+};
+const state = () => {
+  const stones = new Map(d.base.map(r => [r.id, r]));
+  for (const edit of edits) {
+    if (edit.action === "remove") stones.delete(edit.id);
+    if (edit.action === "add" || edit.action === "move") stones.set(edit.id, edit);
+  }
+  return stones;
+};
+const bounds = () => controls.map(input => input.valueAsNumber);
+const render = () => {
+  svg.replaceChildren(element("image", {href: d.image, width: d.size[0], height: d.size[1]}));
+  svg.style.width = d.size[0] * Number(get("zoom").value) + "px";
+  const [l, t, r, b] = bounds();
+  if (l < r && t < b) svg.append(element("rect", {x: l, y: t, width: r-l, height: b-t, class: "crop"}));
+  if (get("overlay").checked) {
+    for (const row of state().values()) {
+      svg.append(element("circle", {cx: row.xy[0], cy: row.xy[1], r: .9,
+        class: "hit " + (row.action ? "edited " : "") + (row.id === selected ? "selected" : "")}));
+    }
+  }
+  if (get("flags").checked) {
+    for (const row of [...d.issues, ...edits.filter(e => e.action === "unresolved")]) {
+      const flag = element("circle", {cx: row.xy[0], cy: row.xy[1], r: 2.7, class: "review"});
+      const title = element("title", {});
+      title.textContent = row.kind || row.reason;
+      flag.append(title);
+      svg.append(flag);
+    }
+  }
+};
+get("title").textContent = d.name + " · Catalogue stone review";
+svg.setAttribute("viewBox", [0, 0, ...d.size].join(" "));
+controls.forEach((input, i) => { input.value = d.crop[i]; input.addEventListener("input", render); });
+for (const id of ["overlay", "flags", "zoom"]) get(id).addEventListener("change", render);
+svg.addEventListener("click", event => {
+  const pointer = new DOMPoint(event.clientX, event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const xy = [pointer.x, pointer.y].map(n => Number(n.toFixed(3)));
+  const action = get("mode").value;
+  if (action === "select") {
+    let closest = 2;
+    selected = null;
+    for (const row of state().values()) {
+      const dist = Math.hypot(row.xy[0]-xy[0], row.xy[1]-xy[1]);
+      if (dist < closest) { selected = row.id; closest = dist; }
+    }
+    const row = state().get(selected);
+    status(row ? row.id + " at " + row.xy.join(", ") + " px" : "No centre within 2 px of " + xy.join(", "));
+  } else {
+    if (action === "move" && !selected) { status("Select a centre first."); return; }
+    const reason = prompt("Describe what the original pixels show at this location.");
+    if (!reason || !reason.trim()) return;
+    const id = action === "move" ? selected : "manual-" + crypto.randomUUID();
+    edits.push({action, id, xy, reason});
+    status("Unsaved edit at " + xy.join(", ") + " px.");
+  }
+  render();
+});
+get("remove").onclick = () => {
+  if (!selected) { status("Select a centre first."); return; }
+  const reason = prompt("Describe why the original pixels rule out this centre.");
+  if (!reason || !reason.trim()) return;
+  edits.push({action: "remove", id: selected, reason});
+  selected = null;
+  status("Unsaved removal."); render();
+};
+get("undo").onclick = () => { edits.pop(); selected = null; status("Last edit undone."); render(); };
+get("download").onclick = () => {
+  const [l, t, r, b] = bounds();
+  if (!bounds().every(Number.isInteger) || l < 0 || t < 0 || r-l < 11 || b-t < 11 || r > d.size[0] || b > d.size[1]) {
+    status("Enter integer panel bounds inside the card, at least 11 × 11 px."); return;
+  }
+  const data = {card_sha256: d.sha256, crop: bounds(), edits, resolved_issues: d.resolved_issues};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
+  const link = document.createElement("a");
+  link.href = url; link.download = "corrections.json"; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status("Corrections downloaded. Rerun RH Offline with --corrections.");
+};
+status(d.base.length + " automatic centres. Orange circles flag locations for closer inspection.");
+render();
+</script>
+</html>

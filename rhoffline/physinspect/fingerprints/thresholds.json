@@ -1,0 +1,154 @@
+{
+ "_note": "Frozen by calibrate.py --freeze (SPEC_F1_F4.md 0.5): midpoint between the worst owner PASS and the best owner FIX. Synthetic fixtures are not used. Change only with new owner verdicts.",
+ "date": "2026-11-11",
+ "F2": {
+  "status": "parked",
+  "note": "parked, no threshold (SPEC 0.8 C): did not separate on the owner fixtures; code kept, not in run.py default set",
+  "date": "2026-11-11"
+ },
+ "F1": {
+  "threshold": 0.0353,
+  "rule": ">",
+  "date": "2026-11-11",
+  "worst_pass": -0.0003,
+  "best_fix": 0.071,
+  "fixtures": [
+   "v0038 pa3/final",
+   "v0050 wb545/final_rev3",
+   "v0053 wb545/final",
+   "v0062 wb078/final_rev1",
+   "v0063 wb078/final"
+  ],
+  "measure": "value",
+  "recomputed_midpoint_rev2": 0.0353
+ },
+ "F3": {
+  "threshold": 0.3194,
+  "rule": ">",
+  "date": "2026-11-11",
+  "worst_pass": 0.1325,
+  "best_fix": 0.5063,
+  "fixtures": [
+   "v0029 mar24_54/final_accepted_rev1",
+   "v0059 wb075/final",
+   "v0063 wb078/final",
+   "v0073 a254/final_rev1",
+   "v0074 a254/final"
+  ],
+  "measure": "value",
+  "previous": {
+   "threshold": 0.2805,
+   "date": "2026-11-11",
+   "reason": "applicability rev 2 removed WB 042 regions (SPEC 0.8 B); same rule on the regions still judged, no FLAG/OK outcome differs on any fixture or held-out board"
+  },
+  "design_note": "one owner FIX design (254 rev 1, five judged regions) against four PASS designs",
+  "chain_threshold": null,
+  "chain_note": "chain_disagree FIX 20.3-38.7 deg, PASS 1.4-36.9 deg: does NOT separate (PASS regions have the larger values), so it is not used as a gate; reported for the eye. The 20 deg prior of the spec would make every WB 042 rev 1 petal FLAG-weak."
+ },
+ "F4": {
+  "threshold": 0.0662,
+  "rule": ">",
+  "date": "2026-11-11",
+  "worst_pass": -0.0007,
+  "best_fix": 0.133,
+  "fixtures": [
+   "v0038 pa3/final",
+   "v0050 wb545/final_rev3",
+   "v0053 wb545/final",
+   "v0062 wb078/final_rev1",
+   "v0063 wb078/final"
+  ],
+  "measure": "value - source_value",
+  "scope": "ring units (F1 unit finder) only. Hinted ring systems (WB 545 MD) are reported NA: the source rings are not isolable at the hinted radii.",
+  "recomputed_midpoint_rev2": 0.0658
+ },
+ "F5": {
+  "status": "provisional",
+  "rule": "run > n_loops + 1",
+  "date": "2026-11-11",
+  "derived": "from the loop construction (one on-axis stone per loop turn), not fitted",
+  "fixtures": [
+   "v0058 wb075/final_rev3 (FIX)",
+   "v0059 wb075/final (PASS)"
+  ],
+  "note": "one owner FIX; provisional until a second forced_axis verdict. Judges only declared axes (amendment A3)"
+ },
+ "F9": {
+  "status": "info",
+  "gating": false,
+  "tolerance_mm": 0.5012,
+  "margin_mm": 0.5,
+  "date": "2026-11-11",
+  "measured_max_mm": {},
+  "fixtures": [],
+  "rule": "largest deviation measured on calibration copy boards plus 0.5 mm",
+  "note": "INFO, never gating, until an owner copy_mismatch FIX exists on disk"
+ },
+ "F6": {
+  "status": "info",
+  "threshold": null,
+  "date": "2026-11-11",
+  "note": "stones per 10 mm circle between declared matching regions; no threshold until an owner verdict on a board whose record declared the match first"
+ },
+ "A2_evidence": {
+  "date": "2026-11-11",
+  "note": "Source-evidence cut-offs of amendment A2 (record_checks.py). Not owner-verdict fixtures: each is the midpoint between the grid source and the highest contour source measured. Evidence within weak_margin of its cut-off is reported as weak (one example of this construction so far) and the gate needs it EXPLAINED.",
+  "cutoffs": {
+   "lattice": 0.53,
+   "rows_columns": 0.43,
+   "scatter": 0.5,
+   "weak_margin": 0.1
+  },
+  "rows_columns": {
+   "measure": "share of source bonds (<= 1.4 x source pitch) within 7 deg of two perpendicular directions, best pair by 1-degree histogram",
+   "rule": ">=",
+   "cutoff": 0.43,
+   "grid_source": {
+    "wb078 FILL (columns)": 0.516
+   },
+   "contour_sources": {
+    "wb075 F1-F6": 0.344,
+    "wb107 BODY": 0.266,
+    "a254 RF_*": 0.22,
+    "mar24_54 FILL": 0.18,
+    "mar24_52 D0": 0.2,
+    "mar24_52 D1": 0.193
+   },
+   "midpoint_of": [
+    "wb078 FILL 0.516",
+    "wb075 F1-F6 0.344"
+   ]
+  },
+  "lattice": {
+   "measure": "F3 hex fraction of the source bonds (three directions 60 deg apart)",
+   "rule": ">=",
+   "cutoff": 0.53,
+   "grid_source": {
+    "wb078 FILL": 0.602
+   },
+   "contour_sources": {
+    "wb075 F1-F6": 0.456,
+    "a254 RF_*": 0.27,
+    "mar24_52 D0": 0.3,
+    "mar24_54 FILL": 0.314,
+    "wb042 P-*": 0.271
+   },
+   "midpoint_of": [
+    "wb078 FILL 0.602",
+    "wb075 F1-F6 0.456"
+   ]
+  },
+  "scatter": {
+   "measure": "share of source stones in no chain of 4 or more",
+   "rule": ">=",
+   "cutoff": 0.5,
+   "note": "not measured on a scatter source yet (MAR24-52 SC 0.07 at the scatter zone passes by ruling r024 instead); a placeholder"
+  },
+  "unit_round": {
+   "measure": "F1's source gate (SPEC_F1_F4 0.8 A): src_round",
+   "rule": "<",
+   "cutoff": 0.1,
+   "note": "a unit declared lattice or rows whose source unit is round is reported"
+  }
+ }
+}
