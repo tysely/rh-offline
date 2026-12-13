@@ -36,6 +36,20 @@ Also included: recovery of a design from a catalogue-card picture
 (PNG/JPG, light or dark panel) into an editable exact-circle master and
 both board candidates, and a PySide6 GUI (`python -m rhoffline gui`).
 
+## Demo
+
+The synthetic example design (`examples/make_example.py`: four flower
+repeats plus a curved three-row band), reduced with
+`python -m rhoffline reduce --design examples\example.svg --board small`.
+Source beside the reduced board — the flowers are proved repeats, built
+once and stamped exactly; the band is re-stoned course by course:
+
+![Source beside reduced board](docs/assets/demo-source-board.png)
+
+One repeated unit from the board, enlarged:
+
+![Board detail: one flower unit](docs/assets/demo-board-detail.png)
+
 ## Physical rules (fixed, not options)
 
 | rule | value |
